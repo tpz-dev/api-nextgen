@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hướng đi cho core backend &amp; API — Python, Go hay Rust</title>
+<meta name="claude:search" content="Trang tổng hợp bằng tiếng Việt so sánh ba hướng cho core backend và API: giữ Python, chuyển sang Golang, hoặc chuyển sang Rust. Dạng single-page app nền tối, gồm bảng so sánh ba cột Python Go Rust, tóm tắt hai đề xuất chuyển đổi đã có, công cụ gợi ý chọn hướng theo đặc điểm bài toán, đối chiếu hai lộ trình, và khuyến nghị cuối. Có thể gọi là tài liệu chọn ngôn ngữ backend của team API.">
+
+<style>
+  :root {
+    --bg:       #0b0f14;
+    --bg-2:     #111820;
+    --panel:    #161f2a;
+    --line:     #243040;
+    --line-2:   #2f3e52;
+    --ink:      #e8eef5;
+    --ink-2:    #94a3b4;
+    --ink-3:    #64748b;
+    --ac:       #9a7cf5;
+    --ac-soft:  #bda9fa;
+    --ac-dim:   rgba(154, 124, 245, 0.13);
+    --py:       #f2c94c;
+    --go:       #00add8;
+    --rs:       #e07a3f;
+    --warn:     #e3b341;
+    --ok:       #4fc98a;
+    --rad:      10px;
+    --nav-h:    58px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); }
+
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em; background: var(--panel); color: var(--ac-soft);
+    padding: 0.12em 0.4em; border-radius: 4px; border: 1px solid var(--line);
+  }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 50; height: var(--nav-h);
+    background: rgba(11, 15, 20, 0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); display: flex; align-items: center;
+  }
+  .nav-inner {
+    max-width: 1140px; margin: 0 auto; padding: 0 24px;
+    width: 100%; display: flex; align-items: center; gap: 24px;
+  }
+  .brand { font-weight: 700; font-size: 0.9rem; white-space: nowrap; letter-spacing: -0.01em; }
+  .brand .p { color: var(--py); }
+  .brand .g { color: var(--go); }
+  .brand .r { color: var(--rs); }
+  .nav-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a {
+    color: var(--ink-2); text-decoration: none; font-size: 0.82rem;
+    padding: 6px 11px; border-radius: 6px; white-space: nowrap;
+    transition: color .15s, background .15s;
+  }
+  .nav-links a:hover { color: var(--ink); background: var(--panel); }
+  .nav-links a.active { color: var(--ac); background: var(--ac-dim); }
+
+  /* ---------- LAYOUT ---------- */
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 76px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+
+  .eyebrow {
+    display: inline-block; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--ac); margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(2rem, 5.2vw, 3.2rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 750; margin: 0 0 18px; }
+  h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 14px; }
+  h3 { font-size: 1.04rem; font-weight: 650; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .lead { font-size: 1.08rem; color: var(--ink-2); max-width: 70ch; margin: 0 0 32px; }
+  p { margin: 0 0 14px; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 0.88rem; }
+  .xs { font-size: 0.8rem; color: var(--ink-3); }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    padding: 94px 0 70px;
+    background:
+      radial-gradient(760px 380px at 10% -10%, rgba(242,201,76,0.07), transparent 70%),
+      radial-gradient(760px 380px at 50% -12%, rgba(0,173,216,0.10), transparent 70%),
+      radial-gradient(760px 380px at 90% -10%, rgba(224,122,63,0.10), transparent 70%);
+  }
+  .hero h1 .p { color: var(--py); }
+  .hero h1 .g { color: var(--go); }
+  .hero h1 .r { color: var(--rs); }
+  .hero-note {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--panel); border: 1px solid var(--line-2); border-radius: 999px;
+    padding: 6px 15px; font-size: 0.8rem; color: var(--ink-2); margin-bottom: 26px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ac); flex: none; }
+
+  /* ---------- CARDS ---------- */
+  .grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); }
+
+  .card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--rad); padding: 22px; }
+  .card h3 { color: #fff; }
+  .card p:last-child { margin-bottom: 0; }
+  .card .ico {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--ac-dim);
+    border: 1px solid rgba(154,124,245,0.34); display: grid; place-items: center;
+    margin-bottom: 13px; font-size: 0.85rem; font-weight: 700; color: var(--ac);
+  }
+
+  .opt { border-top: 3px solid var(--line-2); }
+  .opt.go { border-top-color: var(--go); }
+  .opt.rs { border-top-color: var(--rs); }
+  .opt.py { border-top-color: var(--py); }
+  .opt .tag {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 8px; display: block;
+  }
+  .opt.go .tag { color: var(--go); }
+  .opt.rs .tag { color: var(--rs); }
+  .opt.py .tag { color: var(--py); }
+  .opt a { color: var(--ac-soft); font-size: 0.86rem; }
+
+  /* ---------- TABLE ---------- */
+  .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--rad); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 760px; }
+  th {
+    text-align: left; padding: 13px 15px; background: var(--panel); font-weight: 650;
+    font-size: 0.82rem; border-bottom: 1px solid var(--line-2); white-space: nowrap;
+  }
+  th.py-col { color: var(--py); }
+  th.go-col { color: var(--go); }
+  th.rs-col { color: var(--rs); }
+  td { padding: 12px 15px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+  td:first-child { color: var(--ink); font-weight: 550; }
+  tr:last-child td { border-bottom: none; }
+  .win { color: var(--ok); font-weight: 600; }
+
+  /* ---------- PICKER ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 24px; }
+  .chip {
+    background: var(--bg-2); border: 1px solid var(--line); color: var(--ink-2);
+    border-radius: 999px; padding: 8px 15px; font-size: 0.85rem; cursor: pointer;
+    font-family: inherit; transition: all .15s; text-align: left;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--line-2); }
+  .chip[aria-pressed="true"] { background: var(--ac-dim); border-color: var(--ac); color: var(--ac-soft); font-weight: 600; }
+
+  .verdict { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--rad); padding: 24px; }
+  .vhead { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.02em; }
+  .vhead.go { color: var(--go); }
+  .vhead.rs { color: var(--rs); }
+  .vhead.py { color: var(--py); }
+  .vhead.none { color: var(--ink-2); }
+  .scores { display: grid; gap: 10px; margin: 20px 0 0; }
+  .srow .sl { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; }
+  .sbar { height: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .sbar i { display: block; height: 100%; border-radius: 999px; transition: width .35s ease; }
+  .sbar i.py { background: var(--py); }
+  .sbar i.go { background: var(--go); }
+  .sbar i.rs { background: var(--rs); }
+  .why { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .why li { font-size: 0.85rem; color: var(--ink-2); margin-bottom: 6px; }
+
+  /* ---------- ROADMAP COMPARE ---------- */
+  .rmap { display: grid; gap: 10px; }
+  .rrow { display: grid; grid-template-columns: 116px 1fr 1fr; gap: 10px; align-items: stretch; }
+  .rrow .rl { font-size: 0.82rem; color: var(--ink-2); padding-top: 14px; }
+  .rcell { background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 15px; font-size: 0.85rem; color: var(--ink-2); }
+  .rcell b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+  .rcell.go { border-left: 3px solid var(--go); }
+  .rcell.rs { border-left: 3px solid var(--rs); }
+  .rhead { display: grid; grid-template-columns: 116px 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+  .rhead div { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .rhead .hg { color: var(--go); }
+  .rhead .hr { color: var(--rs); }
+
+  /* ---------- NOTE ---------- */
+  .note {
+    background: var(--panel); border: 1px solid var(--line-2); border-left: 3px solid var(--ac);
+    border-radius: 0 var(--rad) var(--rad) 0; padding: 16px 20px;
+    font-size: 0.9rem; color: var(--ink-2); margin: 22px 0 0;
+  }
+  .note strong { color: var(--ac-soft); }
+  .note.warn { border-left-color: var(--warn); }
+  .note.warn strong { color: var(--warn); }
+
+  .todo {
+    display: inline-block; background: rgba(227,179,65,0.12);
+    border: 1px dashed rgba(227,179,65,0.5); color: var(--warn);
+    border-radius: 5px; padding: 1px 8px; font-size: 0.85em;
+  }
+
+  ul.clean { list-style: none; padding: 0; margin: 0; }
+  ul.clean li { padding-left: 22px; position: relative; margin-bottom: 9px; color: var(--ink-2); font-size: 0.93rem; }
+  ul.clean li::before { content: ''; position: absolute; left: 4px; top: 10px; width: 5px; height: 5px; border-radius: 50%; background: var(--ac); }
+  ul.clean li b { color: var(--ink); font-weight: 600; }
+
+  .steps { display: grid; gap: 14px; }
+  .step {
+    display: grid; grid-template-columns: 42px 1fr; gap: 16px; align-items: start;
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--rad); padding: 20px 22px;
+  }
+  .step .sn {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--ac); color: #140a2e;
+    display: grid; place-items: center; font-weight: 750; font-size: 0.9rem;
+  }
+
+  footer { padding: 44px 0 64px; color: var(--ink-3); font-size: 0.84rem; border-top: 1px solid var(--line); }
+
+  @media (max-width: 760px) {
+    .nav-links { margin-left: 0; }
+    .brand { display: none; }
+    section { padding: 56px 0; }
+    .hero { padding: 62px 0 50px; }
+    .rrow, .rhead { grid-template-columns: 1fr; }
+    .rrow .rl { padding-top: 6px; font-weight: 600; color: var(--ink); }
+    .rhead { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand"><span class="p">Python</span> · <span class="g">Go</span> · <span class="r">Rust</span></div>
+    <div class="nav-links">
+      <a href="#boi-canh">Bối cảnh</a>
+      <a href="#phuong-an">Hai đề xuất</a>
+      <a href="#so-sanh">So sánh</a>
+      <a href="#chon-huong">Chọn hướng</a>
+      <a href="#danh-doi">Đánh đổi</a>
+      <a href="#lo-trinh">Lộ trình</a>
+      <a href="#khuyen-nghi">Khuyến nghị</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-note"><span class="dot"></span> Tài liệu tổng hợp &middot; Team API &middot; Tháng 12/2026</div>
+    <h1>Hướng đi cho core backend &amp; API:<br>giữ <span class="p">Python</span>, chuyển <span class="g">Go</span>, hay chuyển <span class="r">Rust</span></h1>
+    <p class="lead">Hai đề xuất chuyển đổi đã được viết riêng. Tài liệu này đặt chúng cạnh nhau cùng phương án giữ nguyên, để team chọn <b>một</b> hướng thay vì chạy song song hai kế hoạch.</p>
+    <div class="note warn">
+      <strong>Đây là ba phương án thay thế nhau, không phải ba việc cùng làm.</strong> Chạy đồng thời cả hai lộ trình chuyển đổi sẽ chia đôi nguồn lực và tạo ra ba hệ sinh thái nội bộ phải nuôi cùng lúc. Mục tiêu của buổi này là chốt một hướng cho core API.
+    </div>
+  </div>
+</header>
+
+<!-- BỐI CẢNH -->
+<section id="boi-canh">
+  <div class="wrap">
+    <span class="eyebrow">01 — Điểm xuất phát chung</span>
+    <h2>Vì sao đặt vấn đề</h2>
+    <p class="lead">Cả hai đề xuất đều xuất phát từ cùng một chẩn đoán về hệ thống Python hiện tại. Nếu chẩn đoán này sai, cả hai đề xuất đều không cần thiết.</p>
+
+    <div class="grid g4">
+      <div class="card"><div class="ico">01</div><h3>Concurrency</h3><p class="small muted">GIL hạn chế xử lý song song thực sự; một đoạn blocking làm chậm cả service.</p></div>
+      <div class="card"><div class="ico">02</div><h3>Hiệu năng</h3><p class="small muted">Cùng một tải cần nhiều CPU và RAM hơn, kéo theo chi phí hạ tầng.</p></div>
+      <div class="card"><div class="ico">03</div><h3>Triển khai</h3><p class="small muted">Phụ thuộc môi trường Python và virtualenv; image Docker nặng.</p></div>
+      <div class="card"><div class="ico">04</div><h3>Kiểm soát kiểu</h3><p class="small muted">Type hint không được ép buộc khi chạy; lỗi kiểu lộ ra lúc runtime.</p></div>
+    </div>
+
+    <div class="note warn">
+      <strong>Câu hỏi nên trả lời trước tiên:</strong> bốn điểm trên đang gây thiệt hại <em>đo được</em> ở mức nào? Nếu chưa có số, mọi so sánh phía dưới chỉ là lý thuyết. Ba con số cần chốt trước khi quyết định:
+      <span class="todo">p99 latency hiện tại</span> <span class="todo">CPU / RAM mỗi pod</span> <span class="todo">chi phí hạ tầng mỗi tháng</span>
+    </div>
+  </div>
+</section>
+
+<!-- HAI ĐỀ XUẤT -->
+<section id="phuong-an">
+  <div class="wrap">
+    <span class="eyebrow">02 — Tóm tắt</span>
+    <h2>Ba phương án trên bàn</h2>
+    <p class="lead">Hai đề xuất chuyển đổi đã có tài liệu riêng. Phương án thứ ba — giữ nguyên — thường bị bỏ qua, nhưng là mốc so sánh bắt buộc.</p>
+
+    <div class="grid g3">
+      <div class="card opt py">
+        <span class="tag">Phương án A</span>
+        <h3>Giữ Python, tối ưu tại chỗ</h3>
+        <p class="small muted">Chi phí gần như bằng không, không rủi ro nhân sự. Xử lý điểm nghẽn bằng cách tách phần CPU-bound ra worker, thêm cache, tune số worker và kết nối DB.</p>
+        <p class="small muted"><b style="color:var(--ink)">Điểm yếu:</b> không giải quyết được giới hạn gốc của GIL và mức dùng tài nguyên.</p>
+      </div>
+      <div class="card opt go">
+        <span class="tag">Phương án B</span>
+        <h3>Chuyển sang Golang</h3>
+        <p class="small muted">Ramp-up ngắn, pool nhân sự lớn, hệ sinh thái cloud-native sẵn. Hiệu năng và mức dùng tài nguyên tốt hơn Python rõ rệt, vẫn có GC.</p>
+        <p class="small muted"><b style="color:var(--ink)">Điểm yếu:</b> GC vẫn gây gai p99 khi heap lớn; xử lý lỗi dài dòng.</p>
+        <p class="small"><a href="https://tpz-dev.github.io/golang-power/">Xem đề xuất đầy đủ &rarr;</a></p>
+      </div>
+      <div class="card opt rs">
+        <span class="tag">Phương án C</span>
+        <h3>Chuyển sang Rust</h3>
+        <p class="small muted">Không GC nên tail latency phẳng, RAM thấp và dự đoán được, một lớp bug bị chặn ở compile time.</p>
+        <p class="small muted"><b style="color:var(--ink)">Điểm yếu:</b> ramp-up 1–3 tháng, build chậm, pool nhân sự tại VN nhỏ.</p>
+        <p class="small"><a href="https://tpz-dev.github.io/rust-power/">Xem đề xuất đầy đủ &rarr;</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SO SÁNH -->
+<section id="so-sanh">
+  <div class="wrap">
+    <span class="eyebrow">03 — Đối chiếu</span>
+    <h2>Python, Go và Rust cạnh nhau</h2>
+    <p class="lead">So sánh định tính cho bài toán API. Ô tô màu xanh là nơi một ngôn ngữ vượt trội rõ rệt so với hai ngôn ngữ còn lại.</p>
+
+    <div class="tw">
+      <table>
+        <tr>
+          <th style="width:17%">Tiêu chí</th>
+          <th class="py-col" style="width:27%">Python</th>
+          <th class="go-col" style="width:28%">Go</th>
+          <th class="rs-col" style="width:28%">Rust</th>
+        </tr>
+        <tr><td>Mô hình thực thi</td><td>Thông dịch, chạy bytecode</td><td>Biên dịch ra mã máy</td><td>Biên dịch ra mã máy</td></tr>
+        <tr><td>Quản lý bộ nhớ</td><td>Đếm tham chiếu + GC</td><td>Garbage collector</td><td class="win">Ownership, không GC</td></tr>
+        <tr><td>Concurrency</td><td>GIL giới hạn song song thật</td><td>Goroutine + channel</td><td>async/await trên Tokio</td></tr>
+        <tr><td>Tail latency p99</td><td>Biến động theo GC và GIL</td><td>Tốt, còn gai khi heap lớn</td><td class="win">Phẳng, không pause</td></tr>
+        <tr><td>Mức dùng RAM</td><td>Cao nhất</td><td>Trung bình, cần headroom GC</td><td class="win">Thấp, dự đoán được</td></tr>
+        <tr><td>Kiểu dữ liệu</td><td>Type hint, không ép buộc</td><td>Tĩnh, vừa đủ</td><td class="win">Tĩnh rất chặt, <code>Result</code>/<code>Option</code></td></tr>
+        <tr><td>Xử lý lỗi</td><td>Exception, dễ nuốt lỗi</td><td><code>if err != nil</code>, dài dòng</td><td>Bỏ quên lỗi là lỗi biên dịch</td></tr>
+        <tr><td>Thời gian build / CI</td><td class="win">Gần như tức thì</td><td>Rất nhanh</td><td>Chậm, clean build tính bằng phút</td></tr>
+        <tr><td>Triển khai</td><td>Cần runtime, image lớn</td><td class="win">Một binary, image nhỏ</td><td class="win">Một binary, image nhỏ</td></tr>
+        <tr><td>Ramp-up dev backend</td><td class="win">Team đã quen</td><td>1–2 tuần</td><td>1–3 tháng</td></tr>
+        <tr><td>Tuyển người tại VN</td><td class="win">Pool lớn</td><td>Pool khá</td><td>Pool nhỏ, bus factor cao</td></tr>
+        <tr><td>Thư viện chuẩn cho API</td><td>Cần framework</td><td class="win"><code>net/http</code> đủ dùng</td><td>Phải tự ghép bộ crate</td></tr>
+        <tr><td>Hệ sinh thái AI / data</td><td class="win">Rất mạnh</td><td>Hạn chế</td><td>Hạn chế</td></tr>
+        <tr><td>Hợp nhất với</td><td>ML, data, script, prototype</td><td>Core API, glue service, tooling hạ tầng</td><td>Gateway, CPU-bound, cache lớn trong tiến trình</td></tr>
+      </table>
+    </div>
+
+    <div class="note">
+      Đọc bảng này theo cột dọc sẽ thấy một điều: <strong>không ngôn ngữ nào thắng toàn bộ.</strong> Python thắng ở tốc độ phát triển và hệ sinh thái, Go thắng ở cân bằng giữa hiệu năng và chi phí con người, Rust thắng ở hiệu năng đuôi và kiểm soát bộ nhớ. Việc chọn là chọn <em>mình đang thiếu cái gì nhất</em>, không phải chọn cái tốt nhất.
+    </div>
+  </div>
+</section>
+
+<!-- CHỌN HƯỚNG -->
+<section id="chon-huong">
+  <div class="wrap">
+    <span class="eyebrow">04 — Công cụ</span>
+    <h2>Gợi ý hướng theo đặc điểm bài toán</h2>
+    <p class="lead">Chọn những đặc điểm đúng với hệ thống của team. Công cụ này chấm điểm theo quy tắc cố định và hiện rõ quy tắc nào đã áp dụng — dùng để mở thảo luận, không phải để thay quyết định.</p>
+
+    <div class="chips" id="chips">
+      <button class="chip" aria-pressed="false" data-k="io">Chủ yếu là I/O: gọi DB, cache, service khác</button>
+      <button class="chip" aria-pressed="false" data-k="cpu">Có phần CPU-bound nặng: transcode, crypto, nén, parse lớn</button>
+      <button class="chip" aria-pressed="false" data-k="p99">p99 phải ổn định tuyệt đối, không chấp nhận gai GC</button>
+      <button class="chip" aria-pressed="false" data-k="cache">Giữ cache in-memory lớn trong tiến trình</button>
+      <button class="chip" aria-pressed="false" data-k="team">Nhiều người cùng sửa, người ra người vào</button>
+      <button class="chip" aria-pressed="false" data-k="speed">Time-to-market gấp, cần ship nhanh</button>
+      <button class="chip" aria-pressed="false" data-k="budget">Có ngân sách 2–3 tháng cho ramp-up</button>
+      <button class="chip" aria-pressed="false" data-k="ml">Là service AI / data: model, pandas, notebook</button>
+    </div>
+
+    <div class="verdict">
+      <div class="vhead none" id="vTitle">Chưa chọn đặc điểm nào</div>
+      <p class="small muted" id="vText" style="margin:0">Chọn ít nhất một đặc điểm ở trên để xem gợi ý.</p>
+      <div class="scores">
+        <div class="srow"><div class="sl"><span>Giữ Python</span><b id="nPy">0</b></div><div class="sbar"><i class="py" id="bPy" style="width:0%"></i></div></div>
+        <div class="srow"><div class="sl"><span>Chuyển Go</span><b id="nGo">0</b></div><div class="sbar"><i class="go" id="bGo" style="width:0%"></i></div></div>
+        <div class="srow"><div class="sl"><span>Chuyển Rust</span><b id="nRs">0</b></div><div class="sbar"><i class="rs" id="bRs" style="width:0%"></i></div></div>
+      </div>
+      <div class="why" id="why" hidden>
+        <div class="xs" style="margin-bottom:8px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700">Quy tắc đã áp dụng</div>
+        <ul class="clean" id="whyList"></ul>
+      </div>
+    </div>
+
+    <div class="note warn">Công cụ này chỉ phản ánh các quy tắc viết sẵn trong trang, <strong>không biết gì về hệ thống thật của team</strong>. Nếu kết quả trái với trực giác của người hiểu hệ thống nhất trong phòng, hãy tin người đó chứ đừng tin trang này.</div>
+  </div>
+</section>
+
+<!-- ĐÁNH ĐỔI -->
+<section id="danh-doi">
+  <div class="wrap">
+    <span class="eyebrow">05 — Chi phí thật</span>
+    <h2>Cái giá của mỗi hướng</h2>
+    <p class="lead">Phần dễ bị đánh giá thấp nhất khi so sánh ngôn ngữ: chi phí nằm ở con người và thời gian, không nằm ở benchmark.</p>
+
+    <div class="grid g3">
+      <div class="card opt py">
+        <span class="tag">Giữ Python</span>
+        <ul class="clean small">
+          <li>Chi phí chuyển đổi: <b>gần như bằng không</b></li>
+          <li>Rủi ro nhân sự: không</li>
+          <li>Trần hiệu năng: không gỡ được giới hạn GIL</li>
+          <li>Chi phí hạ tầng: tiếp tục ở mức hiện tại</li>
+        </ul>
+      </div>
+      <div class="card opt go">
+        <span class="tag">Chuyển Go</span>
+        <ul class="clean small">
+          <li>Ramp-up: <b>1–2 tuần</b> mỗi dev</li>
+          <li>Viết lại thư viện nội bộ: có</li>
+          <li>Rủi ro nhân sự: thấp, pool khá lớn</li>
+          <li>Trần hiệu năng: tốt, còn giới hạn ở GC</li>
+        </ul>
+      </div>
+      <div class="card opt rs">
+        <span class="tag">Chuyển Rust</span>
+        <ul class="clean small">
+          <li>Ramp-up: <b>1–3 tháng</b> mỗi dev</li>
+          <li>Viết lại thư viện nội bộ: có</li>
+          <li>Rủi ro nhân sự: <b>cao</b>, pool VN nhỏ</li>
+          <li>CI chậm hơn, vòng lặp dev dài hơn</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note">
+      Một cách nhìn gọn: <strong>Go mua hiệu năng bằng vài tuần học. Rust mua hiệu năng đuôi và kiểm soát bộ nhớ bằng vài tháng học cộng rủi ro nhân sự.</strong> Cả hai đều phải trả giá bằng việc viết lại thư viện nội bộ — phần này giống nhau, nên nó không giúp phân biệt hai hướng.
+    </div>
+  </div>
+</section>
+
+<!-- LỘ TRÌNH -->
+<section id="lo-trinh">
+  <div class="wrap">
+    <span class="eyebrow">06 — Đối chiếu kế hoạch</span>
+    <h2>Hai lộ trình cạnh nhau</h2>
+    <p class="lead">Cùng bốn giai đoạn và cùng nguyên tắc strangler fig, chỉ khác độ dài — và khác biệt đó chính là chi phí học.</p>
+
+    <div class="rhead">
+      <div></div>
+      <div class="hg">Hướng Go</div>
+      <div class="hr">Hướng Rust</div>
+    </div>
+    <div class="rmap">
+      <div class="rrow">
+        <div class="rl">Giai đoạn 1<br>Chuẩn bị</div>
+        <div class="rcell go"><b>1–2 tuần</b>Đào tạo cơ bản, chốt style và cấu trúc project, POC một endpoint.</div>
+        <div class="rcell rs"><b>3–4 tuần</b>Thêm thời gian cho ownership và async; chốt bộ crate vì không có stdlib đủ dùng.</div>
+      </div>
+      <div class="rrow">
+        <div class="rl">Giai đoạn 2<br>Pilot</div>
+        <div class="rcell go"><b>1 tháng</b>Viết lại một service nhỏ, chạy song song, so sánh số liệu.</div>
+        <div class="rcell rs"><b>6–8 tuần</b>Như trên, cộng đo thời gian onboard người thứ ba vào codebase.</div>
+      </div>
+      <div class="rrow">
+        <div class="rl">Giai đoạn 3<br>Mở rộng</div>
+        <div class="rcell go"><b>3–6 tháng</b>Migrate theo nhóm service, cập nhật CI/CD và monitoring.</div>
+        <div class="rcell rs"><b>6–12 tháng</b>Như trên, nhịp chậm hơn vì mỗi service cần tối thiểu 2 người cùng nắm.</div>
+      </div>
+      <div class="rrow">
+        <div class="rl">Giai đoạn 4<br>Hoàn tất</div>
+        <div class="rcell go"><b>Sau đó</b>Tắt dần service Python cũ, dọn hạ tầng, cập nhật runbook.</div>
+        <div class="rcell rs"><b>Sau đó</b>Như trên.</div>
+      </div>
+      <div class="rrow">
+        <div class="rl">Tổng thời gian<br>đến khi ổn định</div>
+        <div class="rcell go"><b>Khoảng 5–9 tháng</b></div>
+        <div class="rcell rs"><b>Khoảng 9–16 tháng</b></div>
+      </div>
+    </div>
+
+    <div class="note">Bốn nguyên tắc an toàn giống nhau ở cả hai hướng: <strong>strangler fig</strong> qua gateway, <strong>giữ nguyên contract</strong> OpenAPI, <strong>chạy song song</strong> bằng shadow traffic, và <strong>rollback</strong> bằng feature flag hoặc trọng số route. Phạm vi cũng giống nhau: service AI/data giữ nguyên Python.</div>
+  </div>
+</section>
+
+<!-- KHUYẾN NGHỊ -->
+<section id="khuyen-nghi">
+  <div class="wrap">
+    <span class="eyebrow">07 — Chốt lại</span>
+    <h2>Khuyến nghị</h2>
+
+    <div class="card opt go" style="margin-bottom:22px">
+      <span class="tag">Hướng đề xuất</span>
+      <h3 style="font-size:1.25rem">Go cho core API, Rust để dành cho phần thực sự cần</h3>
+      <p class="small muted">Phần lớn core API là glue giữa DB, cache và queue — bài toán I/O-bound, nơi khoảng cách giữa Go và Rust nhỏ hơn nhiều so với benchmark hello-world, trong khi khoảng cách về chi phí con người thì rất lớn. Go lấy được phần lớn lợi ích hiệu năng với một phần nhỏ chi phí học.</p>
+      <p class="small muted" style="margin-bottom:0">Rust xứng đáng khi có một bài toán cụ thể đòi hỏi nó: gateway nằm trên đường đi của mọi request, service giữ cache in-memory lớn, hoặc phần CPU-bound tách riêng được. Khi đó Rust là <b style="color:var(--ink)">một thành phần có chủ đích</b>, không phải ngôn ngữ mặc định mới.</p>
+    </div>
+
+    <h3 style="font-size:1.25rem; margin-top:36px">Ba quyết định cần có</h3>
+    <div class="steps" style="margin-top:18px">
+      <div class="step">
+        <div class="sn">1</div>
+        <div>
+          <h3>Chốt số liệu baseline trước</h3>
+          <p class="small muted" style="margin:0">Không có baseline thì không phương án nào chứng minh được giá trị. Đây là việc làm được ngay trong tuần này, không cần duyệt gì.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="sn">2</div>
+        <div>
+          <h3>Chọn một hướng cho core API</h3>
+          <p class="small muted" style="margin:0">Một hướng, không phải hai. Nếu chưa đủ cơ sở để chọn, phương án đúng là giữ Python và thu thập số liệu thêm — không phải khởi động cả hai.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="sn">3</div>
+        <div>
+          <h3>Duyệt ngân sách học tương ứng</h3>
+          <p class="small muted" style="margin:0">Go: 1–2 tuần mỗi dev. Rust: 3–4 tuần tập trung trước khi đụng service thật. Không duyệt được phần này thì không nên bắt đầu.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="note warn"><strong>Phương án giữ Python là một lựa chọn hợp lệ.</strong> Nếu số liệu baseline cho thấy hệ thống hiện tại chưa chạm trần, chuyển đổi lúc này chỉ là chi phí không đổi lại được gì đo đếm được.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Tài liệu tổng hợp &middot; Team API &middot; Tháng 12/2026 &nbsp;·&nbsp;
+    Dựa trên hai đề xuất riêng:
+    <a href="https://tpz-dev.github.io/golang-power/" style="color:var(--go)">Python &rarr; Go</a> và
+    <a href="https://tpz-dev.github.io/rust-power/" style="color:var(--rs)">Python &rarr; Rust</a>.
+    Các ô đánh dấu "cần đo" phải được điền bằng số liệu thật trước khi dùng tài liệu này để ra quyết định.
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- Scrollspy ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var sections = links.map(function (a) {
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+
+  function spy() {
+    var line = 140, current = -1;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= line) current = i;
+    }
+    links.forEach(function (a) { a.classList.remove('active'); });
+    if (current >= 0) links[current].classList.add('active');
+  }
+
+  if (sections.length) {
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () { spy(); ticking = false; });
+    }, { passive: true });
+    spy();
+  }
+
+  /* ---- Decision helper ----
+     Fixed, visible rules. Each selected trait adds points to one or more
+     options and contributes one line to the "rules applied" list. */
+  var RULES = {
+    io:     { py: 1, go: 2, rs: 0, why: 'Bài toán I/O-bound: khoảng cách hiệu năng giữa Go và Rust thu hẹp, Go đủ nhanh với chi phí học thấp hơn.' },
+    cpu:    { py: -2, go: 1, rs: 3, why: 'Phần CPU-bound nặng: đây là nơi GIL gây đau nhất và là lợi thế rõ nhất của Rust.' },
+    p99:    { py: -2, go: 0, rs: 3, why: 'Yêu cầu p99 phẳng: Rust không có GC nên không có stop-the-world pause.' },
+    cache:  { py: -1, go: -1, rs: 3, why: 'Cache in-memory lớn: GC phải quét heap lớn, gây gai latency — điểm yếu của cả Python và Go.' },
+    team:   { py: 0, go: 3, rs: -2, why: 'Nhiều người cùng sửa: Go dễ đọc và dễ onboard; Rust làm tăng rủi ro bus factor.' },
+    speed:  { py: 2, go: 2, rs: -3, why: 'Time-to-market gấp: ramp-up của Rust mâu thuẫn trực tiếp với yêu cầu này.' },
+    budget: { py: -1, go: 0, rs: 2, why: 'Có ngân sách ramp-up: điều kiện tiên quyết để Rust khả thi.' },
+    ml:     { py: 5, go: -3, rs: -3, why: 'Service AI/data: hệ sinh thái Python vượt trội, nên giữ nguyên — cả hai đề xuất đều loại phần này khỏi phạm vi.' }
+  };
+
+  var chips = document.querySelectorAll('.chip');
+  var el = {
+    title: document.getElementById('vTitle'),
+    text:  document.getElementById('vText'),
+    nPy: document.getElementById('nPy'), nGo: document.getElementById('nGo'), nRs: document.getElementById('nRs'),
+    bPy: document.getElementById('bPy'), bGo: document.getElementById('bGo'), bRs: document.getElementById('bRs'),
+    why: document.getElementById('why'), whyList: document.getElementById('whyList')
+  };
+
+  var VERDICT = {
+    py: { cls: 'py', title: 'Giữ Python', text: 'Theo các đặc điểm đã chọn, chuyển đổi chưa mang lại lợi ích tương xứng. Nên tối ưu tại chỗ và thu thập thêm số liệu.' },
+    go: { cls: 'go', title: 'Chuyển sang Go', text: 'Theo các đặc điểm đã chọn, Go lấy được phần lớn lợi ích với chi phí con người thấp hơn đáng kể.' },
+    rs: { cls: 'rs', title: 'Chuyển sang Rust', text: 'Theo các đặc điểm đã chọn, bài toán thuộc nhóm thực sự cần Rust. Điều kiện kèm theo: phải duyệt ngân sách ramp-up và đảm bảo tối thiểu 2 người cùng nắm.' }
+  };
+
+  function update() {
+    var s = { py: 0, go: 0, rs: 0 }, reasons = [], any = false;
+
+    chips.forEach(function (c) {
+      if (c.getAttribute('aria-pressed') !== 'true') return;
+      any = true;
+      var r = RULES[c.dataset.k];
+      if (!r) return;
+      s.py += r.py; s.go += r.go; s.rs += r.rs;
+      reasons.push(r.why);
+    });
+
+    if (!any) {
+      el.title.className = 'vhead none';
+      el.title.textContent = 'Chưa chọn đặc điểm nào';
+      el.text.textContent = 'Chọn ít nhất một đặc điểm ở trên để xem gợi ý.';
+      el.why.hidden = true;
+      ['Py', 'Go', 'Rs'].forEach(function (k) {
+        el['n' + k].textContent = '0';
+        el['b' + k].style.width = '0%';
+      });
+      return;
+    }
+
+    // Shift so the lowest score sits at zero, then scale bars to the max.
+    var vals = [s.py, s.go, s.rs];
+    var min = Math.min.apply(null, vals);
+    var shift = min < 0 ? -min : 0;
+    var max = Math.max(s.py + shift, s.go + shift, s.rs + shift, 1);
+
+    el.nPy.textContent = s.py; el.nGo.textContent = s.go; el.nRs.textContent = s.rs;
+    el.bPy.style.width = Math.round(((s.py + shift) / max) * 100) + '%';
+    el.bGo.style.width = Math.round(((s.go + shift) / max) * 100) + '%';
+    el.bRs.style.width = Math.round(((s.rs + shift) / max) * 100) + '%';
+
+    var best = 'py';
+    if (s.go > s[best]) best = 'go';
+    if (s.rs > s[best]) best = 'rs';
+
+    // A near tie is information, not noise — say so instead of picking a winner.
+    var sorted = vals.slice().sort(function (a, b) { return b - a; });
+    var tie = (sorted[0] - sorted[1]) <= 1;
+
+    var v = VERDICT[best];
+    el.title.className = 'vhead ' + v.cls;
+    el.title.textContent = v.title;
+    el.text.textContent = tie
+      ? v.text + ' Lưu ý: điểm của hai hướng đầu sát nhau, nên đây chưa phải khác biệt đủ rõ để quyết định — cần thêm số liệu thật.'
+      : v.text;
+
+    el.whyList.innerHTML = '';
+    reasons.forEach(function (r) {
+      var li = document.createElement('li');
+      li.textContent = r;
+      el.whyList.appendChild(li);
+    });
+    el.why.hidden = false;
+  }
+
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      update();
+    });
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
