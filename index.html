@@ -244,6 +244,7 @@
       <a href="#phuong-an">Hai hướng</a>
       <a href="#so-sanh">So sánh</a>
       <a href="#thu-vien">Thư viện</a>
+      <a href="#ai-dung">Ai đang dùng</a>
       <a href="#chon-huong">Chọn hướng</a>
       <a href="#danh-doi">Đánh đổi</a>
       <a href="#lo-trinh">Lộ trình</a>
@@ -430,10 +431,68 @@
   </div>
 </section>
 
+<!-- AI ĐANG DÙNG -->
+<section id="ai-dung">
+  <div class="wrap">
+    <span class="eyebrow">05 — Mức độ trưởng thành</span>
+    <h2>Big tech nào đang dùng</h2>
+    <p class="lead">Cả hai ngôn ngữ đều đã qua giai đoạn phải chứng minh. Danh mục này để trả lời câu hỏi "có ai chạy thật chưa", không phải để chọn hướng — lý do chọn nằm ở các mục trước.</p>
+
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <div class="col-head" style="color:var(--go); font-weight:700; letter-spacing:0.08em; text-transform:uppercase; font-size:0.78rem; margin-bottom:12px">Golang</div>
+        <div class="tw">
+          <table style="min-width:0">
+            <tr><th style="width:30%">Công ty</th><th class="go-col" style="width:70%">Dùng vào việc gì</th></tr>
+            <tr><td>Google</td><td>Tạo ra Go năm 2009; dùng xuyên suốt hạ tầng nội bộ và nhiều sản phẩm</td></tr>
+            <tr><td>Uber</td><td>Khoảng 2.100 service Go. Service tra cứu geofence là service QPS cao nhất công ty, p99 dưới 100 ms</td></tr>
+            <tr><td>Cloudflare</td><td>DNS, SSL và các dịch vụ biên</td></tr>
+            <tr><td>Monzo</td><td>Toàn bộ hơn 2.800 service đều viết bằng Go</td></tr>
+            <tr><td>Dropbox</td><td>Chuyển nhiều service hiệu năng cao từ Python sang Go</td></tr>
+            <tr><td>Netflix, Stripe,<br>American Express</td><td>Service backend và hệ thống thanh toán</td></tr>
+            <tr><td>ByteDance</td><td>Phần lớn hệ microservice</td></tr>
+            <tr>
+              <td>Hệ sinh thái<br>cloud-native</td>
+              <td>Docker, Kubernetes, Terraform, Vault, Consul, Prometheus, Grafana, etcd, CockroachDB đều viết bằng Go</td>
+            </tr>
+          </table>
+        </div>
+        <div class="note" style="border-left-color:var(--go)">
+          Dòng cuối là điểm đáng giá nhất với team: <strong>hạ tầng team đang vận hành phần lớn viết bằng Go</strong>, nên đọc source, viết operator hay vá một công cụ đều dùng chung ngôn ngữ.
+        </div>
+      </div>
+
+      <div>
+        <div class="col-head" style="color:var(--rs); font-weight:700; letter-spacing:0.08em; text-transform:uppercase; font-size:0.78rem; margin-bottom:12px">Rust</div>
+        <div class="tw">
+          <table style="min-width:0">
+            <tr><th style="width:30%">Công ty</th><th class="rs-col" style="width:70%">Dùng vào việc gì</th></tr>
+            <tr><td>AWS</td><td>Firecracker — microVM viết hoàn toàn bằng Rust, chạy dưới Lambda; hệ điều hành Bottlerocket</td></tr>
+            <tr><td>Cloudflare</td><td>Pingora — HTTP proxy bằng Rust, thay thế cụm NGINX của họ</td></tr>
+            <tr><td>Google</td><td>Thành phần hệ thống trong Android, Chromium, Fuchsia</td></tr>
+            <tr><td>Microsoft</td><td>Viết lại một số thành phần nhân Windows bằng Rust</td></tr>
+            <tr><td>Meta</td><td>Rust là ngôn ngữ server-side được hỗ trợ chính thức; Mononoke — hệ quản lý mã nguồn</td></tr>
+            <tr><td>Discord</td><td>Service đồng bộ trạng thái thời gian thực, phục vụ hàng triệu người dùng đồng thời</td></tr>
+            <tr><td>Dropbox, Figma,<br>Brave</td><td>Các thành phần nhạy hiệu năng trong sản phẩm</td></tr>
+            <tr><td>Linux kernel</td><td>Chấp nhận Rust làm ngôn ngữ thứ hai bên cạnh C</td></tr>
+          </table>
+        </div>
+        <div class="note" style="border-left-color:var(--rs)">
+          Đọc kỹ cột phải sẽ thấy một khuôn mẫu: Rust xuất hiện ở <strong>tầng hạ tầng và thành phần nhạy hiệu năng</strong> — proxy, VMM, nhân hệ điều hành, đồng bộ trạng thái — chứ ít khi là ngôn ngữ mặc định cho toàn bộ tầng API nghiệp vụ.
+        </div>
+      </div>
+    </div>
+
+    <div class="note warn">
+      <strong>Cẩn thận khi dùng danh mục này để lập luận.</strong> Các công ty trên chọn Rust cho những bài toán mà 0,1% hiệu năng quy ra hàng triệu đô, và họ có đội ngũ đủ lớn để nuôi một ngôn ngữ khó. Ràng buộc của team mình khác: quy mô nhỏ hơn, tuyển người khó hơn. "Microsoft dùng Rust" không phải lý do để team dùng Rust — bài toán cụ thể của mình mới là.
+    </div>
+  </div>
+</section>
+
 <!-- CHỌN HƯỚNG -->
 <section id="chon-huong">
   <div class="wrap">
-    <span class="eyebrow">05 — Công cụ</span>
+    <span class="eyebrow">06 — Công cụ</span>
     <h2>Gợi ý hướng theo đặc điểm bài toán</h2>
     <p class="lead">Chọn những đặc điểm đúng với hệ thống của team. Công cụ này chấm điểm theo quy tắc cố định và hiện rõ quy tắc nào đã áp dụng — dùng để mở thảo luận, không phải để thay quyết định.</p>
 
@@ -468,7 +527,7 @@
 <!-- ĐÁNH ĐỔI -->
 <section id="danh-doi">
   <div class="wrap">
-    <span class="eyebrow">06 — Chi phí thật</span>
+    <span class="eyebrow">07 — Chi phí thật</span>
     <h2>Cái giá của mỗi hướng</h2>
     <p class="lead">Phần dễ bị đánh giá thấp nhất khi so sánh ngôn ngữ: chi phí nằm ở con người và thời gian, không nằm ở benchmark.</p>
 
@@ -502,7 +561,7 @@
 <!-- LỘ TRÌNH -->
 <section id="lo-trinh">
   <div class="wrap">
-    <span class="eyebrow">07 — Đối chiếu kế hoạch</span>
+    <span class="eyebrow">08 — Đối chiếu kế hoạch</span>
     <h2>Hai lộ trình cạnh nhau</h2>
     <p class="lead">Cùng bốn giai đoạn và cùng nguyên tắc strangler fig, chỉ khác độ dài — và khác biệt đó chính là chi phí học.</p>
 
@@ -546,7 +605,7 @@
 <!-- KHUYẾN NGHỊ -->
 <section id="khuyen-nghi">
   <div class="wrap">
-    <span class="eyebrow">08 — Chốt lại</span>
+    <span class="eyebrow">09 — Chốt lại</span>
     <h2>Khuyến nghị</h2>
 
     <div class="card opt go" style="margin-bottom:22px">
