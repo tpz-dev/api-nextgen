@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hướng đi cho core backend &amp; API — Python, Go hay Rust</title>
-<meta name="claude:search" content="Trang tổng hợp bằng tiếng Việt so sánh ba hướng cho core backend và API: giữ Python, chuyển sang Golang, hoặc chuyển sang Rust. Dạng single-page app nền tối, gồm bảng so sánh ba cột Python Go Rust, tóm tắt hai đề xuất chuyển đổi đã có, công cụ gợi ý chọn hướng theo đặc điểm bài toán, đối chiếu hai lộ trình, và khuyến nghị cuối. Có thể gọi là tài liệu chọn ngôn ngữ backend của team API.">
+<title>Hướng đi cho core backend &amp; API — Golang hay Rust</title>
+<meta name="claude:search" content="Trang tổng hợp bằng tiếng Việt so sánh hai hướng thay thế Python cho core backend và API: chuyển sang Golang hoặc chuyển sang Rust. Dạng single-page app nền tối, gồm bảng so sánh Go và Rust kèm cột Python làm mốc tham chiếu, bảng thư viện cho Postgres MySQL MongoDB Redis Kafka và observability, công cụ gợi ý chọn hướng theo đặc điểm bài toán, đối chiếu hai lộ trình, và khuyến nghị cuối. Có thể gọi là tài liệu chọn ngôn ngữ backend của team API.">
 
 <style>
   :root {
@@ -238,11 +238,12 @@
 
 <nav>
   <div class="nav-inner">
-    <div class="brand"><span class="p">Python</span> · <span class="g">Go</span> · <span class="r">Rust</span></div>
+    <div class="brand"><span class="g">Go</span> &nbsp;hay&nbsp; <span class="r">Rust</span></div>
     <div class="nav-links">
       <a href="#boi-canh">Bối cảnh</a>
-      <a href="#phuong-an">Hai đề xuất</a>
+      <a href="#phuong-an">Hai hướng</a>
       <a href="#so-sanh">So sánh</a>
+      <a href="#thu-vien">Thư viện</a>
       <a href="#chon-huong">Chọn hướng</a>
       <a href="#danh-doi">Đánh đổi</a>
       <a href="#lo-trinh">Lộ trình</a>
@@ -255,10 +256,10 @@
 <header class="hero" id="top">
   <div class="wrap">
     <div class="hero-note"><span class="dot"></span> Tài liệu tổng hợp &middot; Team API &middot; Tháng 12/2026</div>
-    <h1>Hướng đi cho core backend &amp; API:<br>giữ <span class="p">Python</span>, chuyển <span class="g">Go</span>, hay chuyển <span class="r">Rust</span></h1>
-    <p class="lead">Hai đề xuất chuyển đổi đã được viết riêng. Tài liệu này đặt chúng cạnh nhau cùng phương án giữ nguyên, để team chọn <b>một</b> hướng thay vì chạy song song hai kế hoạch.</p>
+    <h1>Hướng đi cho core backend &amp; API:<br>chuyển <span class="g">Golang</span> hay chuyển <span class="r">Rust</span></h1>
+    <p class="lead">Team đã chốt loại bỏ Python khỏi core API. Hai đề xuất chuyển đổi đã được viết riêng; tài liệu này đặt chúng cạnh nhau để chọn <b>một</b> hướng thay vì chạy song song hai kế hoạch.</p>
     <div class="note warn">
-      <strong>Đây là ba phương án thay thế nhau, không phải ba việc cùng làm.</strong> Chạy đồng thời cả hai lộ trình chuyển đổi sẽ chia đôi nguồn lực và tạo ra ba hệ sinh thái nội bộ phải nuôi cùng lúc. Mục tiêu của buổi này là chốt một hướng cho core API.
+      <strong>Đây là hai hướng thay thế nhau, không phải hai việc cùng làm.</strong> Chạy đồng thời cả hai lộ trình sẽ chia đôi nguồn lực và tạo ra hai hệ sinh thái nội bộ phải nuôi cùng lúc — hai bộ thư viện chung, hai chuẩn log, hai cách build. Mục tiêu của buổi này là chốt một hướng cho core API.
     </div>
   </div>
 </header>
@@ -267,8 +268,8 @@
 <section id="boi-canh">
   <div class="wrap">
     <span class="eyebrow">01 — Điểm xuất phát chung</span>
-    <h2>Vì sao đặt vấn đề</h2>
-    <p class="lead">Cả hai đề xuất đều xuất phát từ cùng một chẩn đoán về hệ thống Python hiện tại. Nếu chẩn đoán này sai, cả hai đề xuất đều không cần thiết.</p>
+    <h2>Vì sao rời Python</h2>
+    <p class="lead">Bốn lý do dẫn đến quyết định loại bỏ Python khỏi core API. Cả hai hướng còn lại đều xử lý được cả bốn — nên chúng không giúp phân biệt Go với Rust, mà chỉ xác lập mức sàn mà hướng được chọn phải đạt.</p>
 
     <div class="grid g4">
       <div class="card"><div class="ico">01</div><h3>Concurrency</h3><p class="small muted">GIL hạn chế xử lý song song thực sự; một đoạn blocking làm chậm cả service.</p></div>
@@ -278,7 +279,7 @@
     </div>
 
     <div class="note warn">
-      <strong>Câu hỏi nên trả lời trước tiên:</strong> bốn điểm trên đang gây thiệt hại <em>đo được</em> ở mức nào? Nếu chưa có số, mọi so sánh phía dưới chỉ là lý thuyết. Ba con số cần chốt trước khi quyết định:
+      <strong>Vẫn cần baseline của hệ thống Python hiện tại</strong> — không phải để xét lại quyết định, mà để sau này chứng minh được hướng đã chọn thực sự cải thiện điều gì. Ba con số nên đo trước khi bắt đầu:
       <span class="todo">p99 latency hiện tại</span> <span class="todo">CPU / RAM mỗi pod</span> <span class="todo">chi phí hạ tầng mỗi tháng</span>
     </div>
   </div>
@@ -288,25 +289,19 @@
 <section id="phuong-an">
   <div class="wrap">
     <span class="eyebrow">02 — Tóm tắt</span>
-    <h2>Ba phương án trên bàn</h2>
-    <p class="lead">Hai đề xuất chuyển đổi đã có tài liệu riêng. Phương án thứ ba — giữ nguyên — thường bị bỏ qua, nhưng là mốc so sánh bắt buộc.</p>
+    <h2>Hai hướng trên bàn</h2>
+    <p class="lead">Mỗi hướng đã có tài liệu đề xuất riêng. Đây là bản tóm tắt để đối chiếu nhanh.</p>
 
-    <div class="grid g3">
-      <div class="card opt py">
-        <span class="tag">Phương án A</span>
-        <h3>Giữ Python, tối ưu tại chỗ</h3>
-        <p class="small muted">Chi phí gần như bằng không, không rủi ro nhân sự. Xử lý điểm nghẽn bằng cách tách phần CPU-bound ra worker, thêm cache, tune số worker và kết nối DB.</p>
-        <p class="small muted"><b style="color:var(--ink)">Điểm yếu:</b> không giải quyết được giới hạn gốc của GIL và mức dùng tài nguyên.</p>
-      </div>
+    <div class="grid g2">
       <div class="card opt go">
-        <span class="tag">Phương án B</span>
+        <span class="tag">Hướng A</span>
         <h3>Chuyển sang Golang</h3>
         <p class="small muted">Ramp-up ngắn, pool nhân sự lớn, hệ sinh thái cloud-native sẵn. Hiệu năng và mức dùng tài nguyên tốt hơn Python rõ rệt, vẫn có GC.</p>
         <p class="small muted"><b style="color:var(--ink)">Điểm yếu:</b> GC vẫn gây gai p99 khi heap lớn; xử lý lỗi dài dòng.</p>
         <p class="small"><a href="https://tpz-dev.github.io/golang-power/">Xem đề xuất đầy đủ &rarr;</a></p>
       </div>
       <div class="card opt rs">
-        <span class="tag">Phương án C</span>
+        <span class="tag">Hướng B</span>
         <h3>Chuyển sang Rust</h3>
         <p class="small muted">Không GC nên tail latency phẳng, RAM thấp và dự đoán được, một lớp bug bị chặn ở compile time.</p>
         <p class="small muted"><b style="color:var(--ink)">Điểm yếu:</b> ramp-up 1–3 tháng, build chậm, pool nhân sự tại VN nhỏ.</p>
@@ -320,14 +315,14 @@
 <section id="so-sanh">
   <div class="wrap">
     <span class="eyebrow">03 — Đối chiếu</span>
-    <h2>Python, Go và Rust cạnh nhau</h2>
-    <p class="lead">So sánh định tính cho bài toán API. Ô tô màu xanh là nơi một ngôn ngữ vượt trội rõ rệt so với hai ngôn ngữ còn lại.</p>
+    <h2>Go và Rust cạnh nhau</h2>
+    <p class="lead">So sánh định tính cho bài toán API. Cột Python giữ lại làm <b>mốc tham chiếu</b> — đó là hệ thống đang chạy, không phải một lựa chọn. Ô tô màu xanh là nơi một ngôn ngữ vượt trội rõ rệt.</p>
 
     <div class="tw">
       <table>
         <tr>
           <th style="width:17%">Tiêu chí</th>
-          <th class="py-col" style="width:27%">Python</th>
+          <th class="py-col" style="width:27%">Python <span style="font-weight:400; opacity:0.75">— hiện tại, sẽ loại bỏ</span></th>
           <th class="go-col" style="width:28%">Go</th>
           <th class="rs-col" style="width:28%">Rust</th>
         </tr>
@@ -349,7 +344,88 @@
     </div>
 
     <div class="note">
-      Đọc bảng này theo cột dọc sẽ thấy một điều: <strong>không ngôn ngữ nào thắng toàn bộ.</strong> Python thắng ở tốc độ phát triển và hệ sinh thái, Go thắng ở cân bằng giữa hiệu năng và chi phí con người, Rust thắng ở hiệu năng đuôi và kiểm soát bộ nhớ. Việc chọn là chọn <em>mình đang thiếu cái gì nhất</em>, không phải chọn cái tốt nhất.
+      Bỏ cột Python sang một bên, khác biệt thật giữa hai hướng gom lại ở bốn dòng: <strong>tail latency, mức dùng RAM, thời gian build và thời gian học.</strong> Rust thắng hai dòng đầu, Go thắng hai dòng sau. Mọi dòng còn lại hai bên ngang nhau hoặc chênh không đáng kể với bài toán API. Việc chọn vì vậy là chọn <em>cặp nào quan trọng hơn với team lúc này</em>.
+    </div>
+  </div>
+</section>
+
+<!-- THƯ VIỆN -->
+<section id="thu-vien">
+  <div class="wrap">
+    <span class="eyebrow">04 — Hệ sinh thái</span>
+    <h2>Thư viện cho hạ tầng đang dùng</h2>
+    <p class="lead">Phần quyết định nhiều hơn người ta tưởng: ngôn ngữ nhanh đến mấy cũng vô nghĩa nếu client cho hạ tầng của mình chưa đủ chín. Dưới đây là đối chiếu theo từng thành phần team đang chạy.</p>
+
+    <div class="tw">
+      <table>
+        <tr>
+          <th style="width:14%">Thành phần</th>
+          <th class="go-col" style="width:29%">Go</th>
+          <th class="rs-col" style="width:29%">Rust</th>
+          <th style="width:28%">Điểm cần lưu ý</th>
+        </tr>
+        <tr>
+          <td>PostgreSQL</td>
+          <td><code>pgx/v5</code> + <code>pgxpool</code> — driver dùng rộng rãi nhất, truy cập protocol trực tiếp</td>
+          <td><code>sqlx</code> kiểm tra câu SQL lúc biên dịch; <code>tokio-postgres</code> + <code>deadpool</code>; <code>SeaORM</code> nếu cần ORM</td>
+          <td>Cả hai đều chín. <code>sqlx</code> bắt lỗi SQL sớm hơn mọi thứ phía Go</td>
+        </tr>
+        <tr>
+          <td>MySQL</td>
+          <td><code>go-sql-driver/mysql</code> qua <code>database/sql</code> — chuẩn de-facto nhiều năm</td>
+          <td><code>sqlx</code> (feature <code>mysql</code>), <code>mysql_async</code></td>
+          <td>Phía Go nhiều năm chạy production hơn; phía Rust đủ dùng nhưng cộng đồng nhỏ hơn</td>
+        </tr>
+        <tr>
+          <td>MongoDB</td>
+          <td><code>mongo-go-driver</code> — driver chính thức của MongoDB</td>
+          <td><code>mongodb</code> — driver chính thức, API async chạy trên tokio</td>
+          <td>Cả hai đều do MongoDB duy trì. Driver Rust cần lưu ý cách hủy future: drop giữa chừng có thể để lại trạng thái không nhất quán</td>
+        </tr>
+        <tr>
+          <td>Redis</td>
+          <td><code>go-redis</code> — lựa chọn mặc định; <code>rueidis</code> nếu cần hiệu năng cao hơn</td>
+          <td><code>redis-rs</code> (async qua tokio); <code>fred</code> cho cluster và tính năng nâng cao</td>
+          <td>Ngang nhau về tính năng cho nhu cầu cache và pub/sub thông thường</td>
+        </tr>
+        <tr>
+          <td>Kafka</td>
+          <td><code>confluent-kafka-go</code> (bọc librdkafka), <code>segmentio/kafka-go</code> và <code>franz-go</code> thuần Go</td>
+          <td><code>rdkafka</code> bọc thư viện C librdkafka; đã có client Rust <b>native</b> chính thức của Confluent, không cần cài thư viện hệ thống</td>
+          <td>Trước đây là điểm yếu của Rust vì phải phụ thuộc thư viện C. Client native của Confluent đã thu hẹp khoảng cách này</td>
+        </tr>
+        <tr>
+          <td>Observability</td>
+          <td>OpenTelemetry Go — traces và metrics đã ổn định từ lâu, là một trong những SDK trưởng thành nhất</td>
+          <td>OpenTelemetry Rust — API/SDK của <b>Logs và Metrics đã Stable</b>, nhưng <b>Traces vẫn ở Beta</b>. OTLP exporter cho logs và metrics ổn định từ bản 0.33.1 (08/10/2026), exporter cho traces còn beta</td>
+          <td><b style="color:var(--ink)">Khác biệt rõ nhất trong bảng này.</b> Nếu team dựa nhiều vào distributed tracing, đây là rủi ro phải cân nhắc</td>
+        </tr>
+        <tr>
+          <td>gRPC</td>
+          <td><code>grpc-go</code> — triển khai chính thức</td>
+          <td><code>tonic</code> — trưởng thành, dùng rộng rãi</td>
+          <td>Không phải điểm phân biệt</td>
+        </tr>
+        <tr>
+          <td>Migration DB</td>
+          <td><code>golang-migrate</code>, <code>goose</code></td>
+          <td><code>sqlx migrate</code>, <code>refinery</code></td>
+          <td>Không phải điểm phân biệt</td>
+        </tr>
+        <tr>
+          <td>HTTP framework</td>
+          <td><code>net/http</code> đủ dùng; <code>Gin</code>, <code>Echo</code>, <code>chi</code></td>
+          <td><code>Axum</code> là mặc định hợp lý; <code>Actix-web</code> khi cần throughput cao nhất</td>
+          <td>Go có stdlib đủ dùng; Rust phải tự ghép bộ crate</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="note">
+      Kết luận của phần này: <strong>hệ sinh thái không còn là lý do để loại Rust.</strong> Mọi thành phần hạ tầng team đang dùng đều có client chín ở cả hai phía. Ngoại lệ duy nhất đáng kể là <strong>distributed tracing</strong> — OpenTelemetry Rust vẫn để traces ở mức beta trong khi logs và metrics đã stable.
+    </div>
+    <div class="note warn">
+      Phiên bản và mức ổn định của thư viện thay đổi nhanh. Trước khi chốt, nên <strong>kiểm tra lại trạng thái hiện hành</strong> của những crate và package nằm trên đường đi chính của hệ thống, nhất là dòng Observability.
     </div>
   </div>
 </section>
@@ -357,7 +433,7 @@
 <!-- CHỌN HƯỚNG -->
 <section id="chon-huong">
   <div class="wrap">
-    <span class="eyebrow">04 — Công cụ</span>
+    <span class="eyebrow">05 — Công cụ</span>
     <h2>Gợi ý hướng theo đặc điểm bài toán</h2>
     <p class="lead">Chọn những đặc điểm đúng với hệ thống của team. Công cụ này chấm điểm theo quy tắc cố định và hiện rõ quy tắc nào đã áp dụng — dùng để mở thảo luận, không phải để thay quyết định.</p>
 
@@ -369,14 +445,13 @@
       <button class="chip" aria-pressed="false" data-k="team">Nhiều người cùng sửa, người ra người vào</button>
       <button class="chip" aria-pressed="false" data-k="speed">Time-to-market gấp, cần ship nhanh</button>
       <button class="chip" aria-pressed="false" data-k="budget">Có ngân sách 2–3 tháng cho ramp-up</button>
-      <button class="chip" aria-pressed="false" data-k="ml">Là service AI / data: model, pandas, notebook</button>
+      <button class="chip" aria-pressed="false" data-k="trace">Phụ thuộc nhiều vào distributed tracing</button>
     </div>
 
     <div class="verdict">
       <div class="vhead none" id="vTitle">Chưa chọn đặc điểm nào</div>
       <p class="small muted" id="vText" style="margin:0">Chọn ít nhất một đặc điểm ở trên để xem gợi ý.</p>
       <div class="scores">
-        <div class="srow"><div class="sl"><span>Giữ Python</span><b id="nPy">0</b></div><div class="sbar"><i class="py" id="bPy" style="width:0%"></i></div></div>
         <div class="srow"><div class="sl"><span>Chuyển Go</span><b id="nGo">0</b></div><div class="sbar"><i class="go" id="bGo" style="width:0%"></i></div></div>
         <div class="srow"><div class="sl"><span>Chuyển Rust</span><b id="nRs">0</b></div><div class="sbar"><i class="rs" id="bRs" style="width:0%"></i></div></div>
       </div>
@@ -393,20 +468,11 @@
 <!-- ĐÁNH ĐỔI -->
 <section id="danh-doi">
   <div class="wrap">
-    <span class="eyebrow">05 — Chi phí thật</span>
+    <span class="eyebrow">06 — Chi phí thật</span>
     <h2>Cái giá của mỗi hướng</h2>
     <p class="lead">Phần dễ bị đánh giá thấp nhất khi so sánh ngôn ngữ: chi phí nằm ở con người và thời gian, không nằm ở benchmark.</p>
 
-    <div class="grid g3">
-      <div class="card opt py">
-        <span class="tag">Giữ Python</span>
-        <ul class="clean small">
-          <li>Chi phí chuyển đổi: <b>gần như bằng không</b></li>
-          <li>Rủi ro nhân sự: không</li>
-          <li>Trần hiệu năng: không gỡ được giới hạn GIL</li>
-          <li>Chi phí hạ tầng: tiếp tục ở mức hiện tại</li>
-        </ul>
-      </div>
+    <div class="grid g2">
       <div class="card opt go">
         <span class="tag">Chuyển Go</span>
         <ul class="clean small">
@@ -436,7 +502,7 @@
 <!-- LỘ TRÌNH -->
 <section id="lo-trinh">
   <div class="wrap">
-    <span class="eyebrow">06 — Đối chiếu kế hoạch</span>
+    <span class="eyebrow">07 — Đối chiếu kế hoạch</span>
     <h2>Hai lộ trình cạnh nhau</h2>
     <p class="lead">Cùng bốn giai đoạn và cùng nguyên tắc strangler fig, chỉ khác độ dài — và khác biệt đó chính là chi phí học.</p>
 
@@ -473,14 +539,14 @@
       </div>
     </div>
 
-    <div class="note">Bốn nguyên tắc an toàn giống nhau ở cả hai hướng: <strong>strangler fig</strong> qua gateway, <strong>giữ nguyên contract</strong> OpenAPI, <strong>chạy song song</strong> bằng shadow traffic, và <strong>rollback</strong> bằng feature flag hoặc trọng số route. Phạm vi cũng giống nhau: service AI/data giữ nguyên Python.</div>
+    <div class="note">Bốn nguyên tắc an toàn giống nhau ở cả hai hướng: <strong>strangler fig</strong> qua gateway, <strong>giữ nguyên contract</strong> OpenAPI, <strong>chạy song song</strong> bằng shadow traffic, và <strong>rollback</strong> bằng feature flag hoặc trọng số route. Phạm vi cần chốt riêng: hai đề xuất gốc đều để service AI/data ngoài phạm vi chuyển đổi — nếu quyết định loại bỏ Python áp dụng cho cả nhóm này thì lộ trình phải tính thêm phần đó.</div>
   </div>
 </section>
 
 <!-- KHUYẾN NGHỊ -->
 <section id="khuyen-nghi">
   <div class="wrap">
-    <span class="eyebrow">07 — Chốt lại</span>
+    <span class="eyebrow">08 — Chốt lại</span>
     <h2>Khuyến nghị</h2>
 
     <div class="card opt go" style="margin-bottom:22px">
@@ -496,14 +562,14 @@
         <div class="sn">1</div>
         <div>
           <h3>Chốt số liệu baseline trước</h3>
-          <p class="small muted" style="margin:0">Không có baseline thì không phương án nào chứng minh được giá trị. Đây là việc làm được ngay trong tuần này, không cần duyệt gì.</p>
+          <p class="small muted" style="margin:0">Không có baseline thì không hướng nào chứng minh được giá trị. Đây là việc làm được ngay trong tuần này, không cần duyệt gì.</p>
         </div>
       </div>
       <div class="step">
         <div class="sn">2</div>
         <div>
           <h3>Chọn một hướng cho core API</h3>
-          <p class="small muted" style="margin:0">Một hướng, không phải hai. Nếu chưa đủ cơ sở để chọn, phương án đúng là giữ Python và thu thập số liệu thêm — không phải khởi động cả hai.</p>
+          <p class="small muted" style="margin:0">Một hướng, không phải hai. Nếu chưa đủ cơ sở để chọn, việc cần làm là thu thập thêm số liệu rồi quyết — không phải khởi động cả hai rồi tính sau.</p>
         </div>
       </div>
       <div class="step">
@@ -515,7 +581,7 @@
       </div>
     </div>
 
-    <div class="note warn"><strong>Phương án giữ Python là một lựa chọn hợp lệ.</strong> Nếu số liệu baseline cho thấy hệ thống hiện tại chưa chạm trần, chuyển đổi lúc này chỉ là chi phí không đổi lại được gì đo đếm được.</div>
+    <div class="note warn"><strong>Chọn Go không khóa cửa với Rust.</strong> Hai ngôn ngữ cùng nói HTTP và gRPC, nên một service Rust vẫn ghép được vào hệ Go sau này nếu xuất hiện bài toán xứng đáng. Chiều ngược lại cũng đúng. Điều không nên làm là bắt đầu cả hai cùng lúc khi chưa có service nào chạy production ở một trong hai.</div>
   </div>
 </section>
 
@@ -562,40 +628,39 @@
      Fixed, visible rules. Each selected trait adds points to one or more
      options and contributes one line to the "rules applied" list. */
   var RULES = {
-    io:     { py: 1, go: 2, rs: 0, why: 'Bài toán I/O-bound: khoảng cách hiệu năng giữa Go và Rust thu hẹp, Go đủ nhanh với chi phí học thấp hơn.' },
-    cpu:    { py: -2, go: 1, rs: 3, why: 'Phần CPU-bound nặng: đây là nơi GIL gây đau nhất và là lợi thế rõ nhất của Rust.' },
-    p99:    { py: -2, go: 0, rs: 3, why: 'Yêu cầu p99 phẳng: Rust không có GC nên không có stop-the-world pause.' },
-    cache:  { py: -1, go: -1, rs: 3, why: 'Cache in-memory lớn: GC phải quét heap lớn, gây gai latency — điểm yếu của cả Python và Go.' },
-    team:   { py: 0, go: 3, rs: -2, why: 'Nhiều người cùng sửa: Go dễ đọc và dễ onboard; Rust làm tăng rủi ro bus factor.' },
-    speed:  { py: 2, go: 2, rs: -3, why: 'Time-to-market gấp: ramp-up của Rust mâu thuẫn trực tiếp với yêu cầu này.' },
-    budget: { py: -1, go: 0, rs: 2, why: 'Có ngân sách ramp-up: điều kiện tiên quyết để Rust khả thi.' },
-    ml:     { py: 5, go: -3, rs: -3, why: 'Service AI/data: hệ sinh thái Python vượt trội, nên giữ nguyên — cả hai đề xuất đều loại phần này khỏi phạm vi.' }
+    io:     { go: 2, rs: 0, why: 'Bài toán I/O-bound: khoảng cách hiệu năng giữa Go và Rust thu hẹp, Go đủ nhanh với chi phí học thấp hơn nhiều.' },
+    cpu:    { go: 0, rs: 3, why: 'Phần CPU-bound nặng: đây là lợi thế rõ nhất của Rust so với Go.' },
+    p99:    { go: 0, rs: 3, why: 'Yêu cầu p99 phẳng: Rust không có GC nên không có stop-the-world pause; Go vẫn còn gai khi heap lớn.' },
+    cache:  { go: -2, rs: 3, why: 'Cache in-memory lớn: GC của Go phải quét heap lớn, gây gai latency — Rust không có vấn đề này.' },
+    team:   { go: 3, rs: -2, why: 'Nhiều người cùng sửa: Go dễ đọc và dễ onboard; Rust làm tăng rủi ro bus factor.' },
+    speed:  { go: 3, rs: -3, why: 'Time-to-market gấp: ramp-up 1–3 tháng của Rust mâu thuẫn trực tiếp với yêu cầu này.' },
+    budget: { go: 0, rs: 2, why: 'Có ngân sách ramp-up: điều kiện tiên quyết để Rust khả thi.' },
+    trace:  { go: 2, rs: -2, why: 'Phụ thuộc distributed tracing: OpenTelemetry Rust vẫn để traces ở mức beta, trong khi SDK của Go đã ổn định từ lâu.' }
   };
 
   var chips = document.querySelectorAll('.chip');
   var el = {
     title: document.getElementById('vTitle'),
     text:  document.getElementById('vText'),
-    nPy: document.getElementById('nPy'), nGo: document.getElementById('nGo'), nRs: document.getElementById('nRs'),
-    bPy: document.getElementById('bPy'), bGo: document.getElementById('bGo'), bRs: document.getElementById('bRs'),
+    nGo: document.getElementById('nGo'), nRs: document.getElementById('nRs'),
+    bGo: document.getElementById('bGo'), bRs: document.getElementById('bRs'),
     why: document.getElementById('why'), whyList: document.getElementById('whyList')
   };
 
   var VERDICT = {
-    py: { cls: 'py', title: 'Giữ Python', text: 'Theo các đặc điểm đã chọn, chuyển đổi chưa mang lại lợi ích tương xứng. Nên tối ưu tại chỗ và thu thập thêm số liệu.' },
     go: { cls: 'go', title: 'Chuyển sang Go', text: 'Theo các đặc điểm đã chọn, Go lấy được phần lớn lợi ích với chi phí con người thấp hơn đáng kể.' },
-    rs: { cls: 'rs', title: 'Chuyển sang Rust', text: 'Theo các đặc điểm đã chọn, bài toán thuộc nhóm thực sự cần Rust. Điều kiện kèm theo: phải duyệt ngân sách ramp-up và đảm bảo tối thiểu 2 người cùng nắm.' }
+    rs: { cls: 'rs', title: 'Chuyển sang Rust', text: 'Theo các đặc điểm đã chọn, bài toán thuộc nhóm thực sự cần Rust. Điều kiện kèm theo: phải duyệt ngân sách ramp-up và đảm bảo tối thiểu 2 người cùng nắm mỗi service.' }
   };
 
   function update() {
-    var s = { py: 0, go: 0, rs: 0 }, reasons = [], any = false;
+    var s = { go: 0, rs: 0 }, reasons = [], any = false;
 
     chips.forEach(function (c) {
       if (c.getAttribute('aria-pressed') !== 'true') return;
       any = true;
       var r = RULES[c.dataset.k];
       if (!r) return;
-      s.py += r.py; s.go += r.go; s.rs += r.rs;
+      s.go += r.go; s.rs += r.rs;
       reasons.push(r.why);
     });
 
@@ -604,7 +669,7 @@
       el.title.textContent = 'Chưa chọn đặc điểm nào';
       el.text.textContent = 'Chọn ít nhất một đặc điểm ở trên để xem gợi ý.';
       el.why.hidden = true;
-      ['Py', 'Go', 'Rs'].forEach(function (k) {
+      ['Go', 'Rs'].forEach(function (k) {
         el['n' + k].textContent = '0';
         el['b' + k].style.width = '0%';
       });
@@ -612,29 +677,25 @@
     }
 
     // Shift so the lowest score sits at zero, then scale bars to the max.
-    var vals = [s.py, s.go, s.rs];
+    var vals = [s.go, s.rs];
     var min = Math.min.apply(null, vals);
     var shift = min < 0 ? -min : 0;
-    var max = Math.max(s.py + shift, s.go + shift, s.rs + shift, 1);
+    var max = Math.max(s.go + shift, s.rs + shift, 1);
 
-    el.nPy.textContent = s.py; el.nGo.textContent = s.go; el.nRs.textContent = s.rs;
-    el.bPy.style.width = Math.round(((s.py + shift) / max) * 100) + '%';
+    el.nGo.textContent = s.go; el.nRs.textContent = s.rs;
     el.bGo.style.width = Math.round(((s.go + shift) / max) * 100) + '%';
     el.bRs.style.width = Math.round(((s.rs + shift) / max) * 100) + '%';
 
-    var best = 'py';
-    if (s.go > s[best]) best = 'go';
-    if (s.rs > s[best]) best = 'rs';
+    var best = s.rs > s.go ? 'rs' : 'go';
 
     // A near tie is information, not noise — say so instead of picking a winner.
-    var sorted = vals.slice().sort(function (a, b) { return b - a; });
-    var tie = (sorted[0] - sorted[1]) <= 1;
+    var tie = Math.abs(s.go - s.rs) <= 1;
 
     var v = VERDICT[best];
-    el.title.className = 'vhead ' + v.cls;
-    el.title.textContent = v.title;
+    el.title.className = 'vhead ' + (tie ? 'none' : v.cls);
+    el.title.textContent = tie ? 'Chưa đủ rõ để chọn' : v.title;
     el.text.textContent = tie
-      ? v.text + ' Lưu ý: điểm của hai hướng đầu sát nhau, nên đây chưa phải khác biệt đủ rõ để quyết định — cần thêm số liệu thật.'
+      ? 'Điểm hai hướng sát nhau, nên các đặc điểm đã chọn chưa phân định được. Cần thêm số liệu thật hoặc làm rõ đâu là ràng buộc quan trọng nhất.'
       : v.text;
 
     el.whyList.innerHTML = '';
